@@ -21,7 +21,9 @@ const panel = xcss({
   borderColor: 'color.border', borderStyle: 'solid', borderWidth: 'border.width', borderRadius: 'border.radius',
   padding: 'space.200', width: '360px', flexShrink: 0,
 });
-const grow = xcss({ flexGrow: 1, minWidth: '0' });
+// The questions table keeps at least 480px; below that the side panel wraps under it instead of overlapping,
+// and the table scrolls inside its box rather than spilling under the panel.
+const grow = xcss({ flexGrow: 1, width: '480px', minWidth: '480px', overflowX: 'auto' }); // width is the flex basis (xcss drops flexBasis)
 // Tab panels size to their content; the editor fills the page so the side panel keeps its place.
 const full = xcss({ width: '100%' });
 const previewBox = xcss({ maxWidth: '600px' });
@@ -455,7 +457,7 @@ function Editor({ projectId, accountId, type, initial, loadedVersion: loaded, me
         </TabList>
         <TabPanel>
           <Box paddingBlockStart="space.200" xcss={full}>
-            <Inline space="space.300" alignBlock="start" grow="fill">
+            <Inline space="space.300" alignBlock="start" grow="fill" shouldWrap>
               <Box xcss={grow}>
                 <Stack space="space.200">
                   {rows.length ? (

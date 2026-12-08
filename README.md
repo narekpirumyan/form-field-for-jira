@@ -2,7 +2,7 @@
 
 A Forge app that adds a conditional form to Jira's Create dialog, much like Jira Service Management forms but in any Jira project. Questions appear, disappear and become required based on earlier answers. Each question is an existing Jira field, so the answers end up in ordinary Jira fields that search, reports and automation already understand.
 
-<p align="center"><img src="docs/img/create-dialog.png" alt="The form in Jira's Create dialog: choosing Exception reveals three more questions, and the create is blocked until the approver is answered" width="640"></p>
+<p align="center"><img src="docs/img/conditional-questions.gif" alt="Jira's Create dialog: choosing Exception reveals three follow-up questions, choosing Standard hides them again" width="680"></p>
 
 ## How it works
 
@@ -16,7 +16,11 @@ When someone creates a work item:
 
 - The Form field shows the questions for that project and work type, and Jira's own copies of the mapped fields are hidden so nobody fills in the same thing twice.
 - The field's validation expression checks the answers on the server (required questions, conditions, length), so the rules also hold for REST creates that send the field.
+
 - Right after create, the answers are copied into the Jira fields the questions map to, in one history entry.
+
+<p align="center"><img src="docs/img/create-dialog.png" alt="The create is blocked until the required approver question is answered" width="640"></p>
+
 
 Setting it up and building forms: [docs/admin-guide.md](docs/admin-guide.md). The stored form format: [docs/form-definition.md](docs/form-definition.md).
 
