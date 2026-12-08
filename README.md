@@ -1,16 +1,22 @@
 # Form Field for Jira
 
-A Forge app that adds one custom field to Jira's Create dialog. The field shows a small form whose questions appear, disappear and become required based on earlier answers, much like Jira Service Management forms, but in any Jira project. Each question is an existing Jira field, so the answers end up in ordinary Jira fields that search, reports and automation already understand.
+A Forge app that adds a conditional form to Jira's Create dialog, much like Jira Service Management forms but in any Jira project. Questions appear, disappear and become required based on earlier answers. Each question is an existing Jira field, so the answers end up in ordinary Jira fields that search, reports and automation already understand.
 
-Status: v1, Create dialog only. Not on the Atlassian Marketplace yet.
+<p align="center"><img src="docs/img/create-dialog.png" alt="The form in Jira's Create dialog: choosing Exception reveals three more questions, and the create is blocked until the approver is answered" width="640"></p>
 
 ## How it works
 
-- A `jira:customField` of type object with a UI Kit edit view in the Create dialog. It shows only in projects that have a form.
-- Project admins build one form per work type on a project settings page (Project settings > Form Field). The form is stored as a project property.
-- In the dialog, questions show and hide as people answer. A UI modification hides Jira's own copies of the mapped fields.
+Project admins build one form per work type under Project settings > Form Field. Each question picks a Jira field from the work type's Create screen, can be required, and can be shown only when an earlier answer matches.
+
+<p align="center"><img src="docs/img/forms-list.png" alt="The forms of a project, one per work type" width="760"></p>
+
+<p align="center"><img src="docs/img/form-editor.png" alt="The form editor: the questions on the left, the selected question's field, label, required and condition on the right" width="800"></p>
+
+When someone creates a work item:
+
+- The Form field shows the questions for that project and work type, and Jira's own copies of the mapped fields are hidden so nobody fills in the same thing twice.
 - The field's validation expression checks the answers on the server (required questions, conditions, length), so the rules also hold for REST creates that send the field.
-- Right after create, a trigger copies the answers into the Jira fields the questions map to, in one history entry.
+- Right after create, the answers are copied into the Jira fields the questions map to, in one history entry.
 
 Setting it up and building forms: [docs/admin-guide.md](docs/admin-guide.md). The stored form format: [docs/form-definition.md](docs/form-definition.md).
 
@@ -20,13 +26,13 @@ You need Node.js 22 or 24 and the [Forge CLI](https://developer.atlassian.com/pl
 
 ```
 npm ci
-forge register "Form Field for Jira"   # gives the app your own app id
+forge register "Form Field for Jira"
 npm run build:uim
 forge deploy -e development
 forge install -e development --site <your-site>.atlassian.net --product jira
 ```
 
-Then follow the [admin guide](docs/admin-guide.md): put the Form field on the Create screens, and build a form under Project settings > Form Field.
+Then put the Form field on the Create screens of your projects and build a form under Project settings > Form Field, as the [admin guide](docs/admin-guide.md) describes.
 
 ## Develop
 
@@ -38,10 +44,6 @@ npm run check-expression # fail when the two differ
 forge lint
 ```
 
-The validation expression lives in `src/expression/check.jexp`; edit it there and sync it into `manifest.yml`.
-
-`tests/site/` holds end-to-end tests that create real work items on a development site through REST. They expect a project with key `FFS` and a set of test custom fields whose ids are listed in `tests/site/fixtures.mjs`, so adapt those ids to your site before running them. Credentials come from the environment variables `JIRA_SITE`, `JIRA_EMAIL` and `JIRA_API_TOKEN` (see `tests/site/jira.mjs`). Never commit them.
-
 | Path | What |
 |---|---|
 | `manifest.yml` | Forge modules, scopes, the validation expression |
@@ -49,11 +51,8 @@ The validation expression lives in `src/expression/check.jexp`; edit it there an
 | `src/backend/` | the builder resolver and the copy trigger |
 | `src/shared/` | form rules, visibility, receipt and copy logic shared by both sides |
 | `static/uim/` | the UI modification that hides the mapped fields |
-| `tests/unit/`, `tests/site/` | unit and site tests |
-
-## Contributing
-
-Issues and pull requests are welcome. Run `npm test`, `npm run check-expression` and `forge lint` before opening a pull request.
+| `tests/unit/` | unit tests |
+| `tests/site/` | end-to-end tests against a development site; the project key and field ids in `tests/site/fixtures.mjs` must match your site, and credentials come from `JIRA_SITE`, `JIRA_EMAIL` and `JIRA_API_TOKEN` |
 
 ## License
 
