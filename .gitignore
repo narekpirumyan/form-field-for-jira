@@ -1,0 +1,15 @@
+# Secrets
+.env
+.env.*
+
+# Dependencies and build output
+node_modules/
+static/uim/dist/
+coverage/
+.forge/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

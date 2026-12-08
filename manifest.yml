@@ -1,0 +1,102 @@
+modules:
+  jira:customField:
+    # An object field: the Create dialog limits string fields to 255 characters. The key is not
+    # `form-field` because that field was a string field, and Jira does not support changing a field's type.
+    - key: form
+      name: Form
+      # Jira shows this under the form in the Create dialog, so it speaks to the person filling it in.
+      description: Questions for this work type.
+      type: object
+      # Only `type: object`, so a malformed value reaches the validation expression and gets its message.
+      schema:
+        type: object
+      displayConditions:
+        jiraExpression: project.properties.keys().some(k => k.indexOf('form-field.form.') == 0)
+      view:
+        resource: form-view
+        render: native
+        # Required for object fields. The answers are in their own Jira fields (one fact in one place).
+        formatter:
+          expression: "''"
+        experience:
+          - issue-view
+      edit:
+        resource: form-edit
+        render: native
+        experience:
+          - issue-create
+        validation:
+          errorMessage: The form is not complete.
+          expression: |-
+            let typeId = issue != null && issue.issueType != null ? issue.issueType.id : null;
+            let form = typeId != null ? project.properties['form-field.form.' + typeId] : null;
+            let sub = value;
+            let ours = sub != null && typeof sub == 'Map' && sub.ff == 1;
+            let ans = ours && sub.answers != null && typeof sub.answers == 'Map' ? sub.answers : {};
+            let skip = ours && sub.skip != null && typeof sub.skip == 'List' ? sub.skip : [];
+            let idOf = (a) => typeof a == 'Map' ? (a.id != null ? a.id : a.accountId) : a;
+            let ids = (a) => a == null ? [] : typeof a == 'List' ? a.map(x => idOf(x)) : typeof a == 'Map' && a.child != null ? [a.id, a.child.id] : [idOf(a)];
+            let shown = (q) => q.showWhen == null || (!skip.includes(q.showWhen.field) && ids(ans[q.showWhen.field]).length > 0 && ((q.showWhen.op == 'notIn') != ids(ans[q.showWhen.field]).some(v => q.showWhen.values.includes(v))));
+            let empty = (a) => a == null || (typeof a == 'string' && a.trim() == '') || (typeof a == 'List' && a.length == 0) || (typeof a == 'Map' && (a.type == 'doc' ? a.content == null || a.content.every(b => b.content == null || b.content.every(n => n.text == null || n.text.length == 0)) : a.id == null && a.accountId == null));
+            let long = (a) => (typeof a == 'string' && a.length > 255) || (typeof a == 'List' && a.some(x => typeof x == 'string' && x.length > 255));
+            let missing = form == null || form.questions == null ? [] : form.questions.filter(q => q.required == true && !skip.includes(q.field) && shown(q) && empty(ans[q.field]));
+            let tooLong = form == null || form.questions == null ? [] : form.questions.filter(q => long(ans[q.field]) && !skip.includes(q.field) && shown(q));
+            form == null || sub == null ? true
+              : !ours ? 'The form answers could not be read. Open the form again and fill it in.'
+              : missing.length > 0 ? 'Answer these questions: ' + missing.map(q => q.label != null ? q.label : q.field).join(', ')
+              : tooLong.length > 0 ? 'Shorten these answers to 255 characters or fewer: ' + tooLong.map(q => q.label != null ? q.label : q.field).join(', ')
+              : true
+  trigger:
+    # After create, copy the answers into their Jira fields. Jira leaves custom fields out of
+    # the event when they total more than 25 KB (customFieldsStatus OMITTED); those events pass the filter and the
+    # function reads the work item itself. skippedCustomFieldIds is not used: it always lists other fields.
+    - key: copy-answers
+      function: copy
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+        onError: RECEIVE_AND_LOG
+        expression: >-
+          event.customFieldsStatus != 'INCLUDED' || (event.customFields != null
+          && event.customFields.entries().some(e => typeof e[1] == 'Map' &&
+          e[1].ff == 1))
+  jira:projectSettingsPage:
+    # The form builder. Jira shows project settings to project admins; saving checks it again.
+    - key: form-builder
+      title: Form Field
+      resource: builder
+      render: native
+      resolver:
+        function: builder
+  jira:uiModifications:
+    # Hides the Jira fields a form maps, in the Create dialog only. One UIM per project and work type,
+    # created by the builder; its data lists the fields.
+    - key: hide-mapped-fields
+      title: Form Field
+      resource: uim
+  function:
+    - key: copy
+      handler: backend/index.copy
+    - key: builder
+      handler: backend/builder.handler
+resources:
+  - key: builder
+    path: src/frontend/builder.jsx
+  - key: uim
+    path: static/uim/dist
+  - key: form-edit
+    path: src/frontend/form-edit.jsx
+  - key: form-view
+    path: src/frontend/form-view.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-configuration
+    - manage:jira-project
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/6aa8e6ae-34e9-4526-a34b-008d758eb65c

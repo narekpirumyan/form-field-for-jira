@@ -1,0 +1,18 @@
+let typeId = issue != null && issue.issueType != null ? issue.issueType.id : null;
+let form = typeId != null ? project.properties['form-field.form.' + typeId] : null;
+let sub = value;
+let ours = sub != null && typeof sub == 'Map' && sub.ff == 1;
+let ans = ours && sub.answers != null && typeof sub.answers == 'Map' ? sub.answers : {};
+let skip = ours && sub.skip != null && typeof sub.skip == 'List' ? sub.skip : [];
+let idOf = (a) => typeof a == 'Map' ? (a.id != null ? a.id : a.accountId) : a;
+let ids = (a) => a == null ? [] : typeof a == 'List' ? a.map(x => idOf(x)) : typeof a == 'Map' && a.child != null ? [a.id, a.child.id] : [idOf(a)];
+let shown = (q) => q.showWhen == null || (!skip.includes(q.showWhen.field) && ids(ans[q.showWhen.field]).length > 0 && ((q.showWhen.op == 'notIn') != ids(ans[q.showWhen.field]).some(v => q.showWhen.values.includes(v))));
+let empty = (a) => a == null || (typeof a == 'string' && a.trim() == '') || (typeof a == 'List' && a.length == 0) || (typeof a == 'Map' && (a.type == 'doc' ? a.content == null || a.content.every(b => b.content == null || b.content.every(n => n.text == null || n.text.length == 0)) : a.id == null && a.accountId == null));
+let long = (a) => (typeof a == 'string' && a.length > 255) || (typeof a == 'List' && a.some(x => typeof x == 'string' && x.length > 255));
+let missing = form == null || form.questions == null ? [] : form.questions.filter(q => q.required == true && !skip.includes(q.field) && shown(q) && empty(ans[q.field]));
+let tooLong = form == null || form.questions == null ? [] : form.questions.filter(q => long(ans[q.field]) && !skip.includes(q.field) && shown(q));
+form == null || sub == null ? true
+  : !ours ? 'The form answers could not be read. Open the form again and fill it in.'
+  : missing.length > 0 ? 'Answer these questions: ' + missing.map(q => q.label != null ? q.label : q.field).join(', ')
+  : tooLong.length > 0 ? 'Shorten these answers to 255 characters or fewer: ' + tooLong.map(q => q.label != null ? q.label : q.field).join(', ')
+  : true

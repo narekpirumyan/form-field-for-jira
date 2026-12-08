@@ -1,0 +1,36 @@
+{
+  "fields": [
+    { "fieldId": "summary", "name": "Summary", "required": true, "hasDefaultValue": false, "schema": { "type": "string", "system": "summary" } },
+    { "fieldId": "customfield_10870", "name": "FFS Text", "required": false, "hasDefaultValue": false, "schema": { "type": "string", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield", "customId": 10870 } },
+    { "fieldId": "customfield_10871", "name": "FFS Select", "required": false, "hasDefaultValue": false, "schema": { "type": "option", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select", "customId": 10871 },
+      "allowedValues": [ { "id": "10600", "value": "Standard" }, { "id": "10601", "value": "Exception" }, { "id": "10602", "value": "Other" } ] },
+    { "fieldId": "customfield_10872", "name": "FFS Multi", "required": false, "hasDefaultValue": false, "schema": { "type": "array", "items": "option", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multiselect", "customId": 10872 },
+      "allowedValues": [ { "id": "10610", "value": "Red" }, { "id": "10611", "value": "Green" }, { "id": "10612", "value": "Blue" } ] },
+    { "fieldId": "customfield_10873", "name": "FFS User", "required": false, "hasDefaultValue": false, "schema": { "type": "user", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:userpicker", "customId": 10873 } },
+    { "fieldId": "customfield_10874", "name": "FFS Date", "required": false, "hasDefaultValue": false, "schema": { "type": "date", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker", "customId": 10874 } },
+    { "fieldId": "customfield_10875", "name": "FFS Paragraph", "required": false, "hasDefaultValue": false, "schema": { "type": "string", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea", "customId": 10875 } },
+    { "fieldId": "customfield_10876", "name": "FFS Number", "required": false, "hasDefaultValue": false, "schema": { "type": "number", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float", "customId": 10876 } },
+    { "fieldId": "customfield_10877", "name": "FFS Date time", "required": false, "hasDefaultValue": false, "schema": { "type": "datetime", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime", "customId": 10877 } },
+    { "fieldId": "customfield_10878", "name": "FFS Checkboxes", "required": false, "hasDefaultValue": false, "schema": { "type": "array", "items": "option", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes", "customId": 10878 },
+      "allowedValues": [ { "id": "10699", "value": "A" }, { "id": "10700", "value": "B" }, { "id": "10701", "value": "C" } ] },
+    { "fieldId": "customfield_10879", "name": "FFS Radio", "required": false, "hasDefaultValue": false, "schema": { "type": "option", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:radiobuttons", "customId": 10879 },
+      "allowedValues": [ { "id": "10702", "value": "A" }, { "id": "10703", "value": "B" }, { "id": "10704", "value": "C" } ] },
+    { "fieldId": "customfield_10880", "name": "FFS Multi user", "required": false, "hasDefaultValue": false, "schema": { "type": "array", "items": "user", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multiuserpicker", "customId": 10880 } },
+    { "fieldId": "customfield_10881", "name": "FFS URL", "required": false, "hasDefaultValue": false, "schema": { "type": "string", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:url", "customId": 10881 } },
+    { "fieldId": "customfield_10882", "name": "FFS Cascading", "required": false, "hasDefaultValue": false, "schema": { "type": "option-with-child", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:cascadingselect", "customId": 10882 },
+      "allowedValues": [
+        { "id": "10705", "value": "A", "children": [ { "id": "10707", "value": "A1" }, { "id": "10708", "value": "A2" } ] },
+        { "id": "10706", "value": "B", "children": [ { "id": "10709", "value": "B1" }, { "id": "10710", "value": "B2" } ] }
+      ] },
+    { "fieldId": "priority", "name": "Priority", "required": true, "hasDefaultValue": true, "schema": { "type": "priority", "system": "priority" },
+      "allowedValues": [ { "id": "1", "name": "Highest" }, { "id": "2", "name": "High" }, { "id": "3", "name": "Medium" }, { "id": "4", "name": "Low" } ] },
+    { "fieldId": "labels", "name": "Labels", "required": false, "hasDefaultValue": false, "schema": { "type": "array", "items": "string", "system": "labels" } },
+    { "fieldId": "components", "name": "Components", "required": false, "hasDefaultValue": false, "schema": { "type": "array", "items": "component", "system": "components" },
+      "allowedValues": [ { "id": "10100", "name": "FFS Component A" } ] },
+    { "fieldId": "fixVersions", "name": "Fix versions", "required": false, "hasDefaultValue": false, "schema": { "type": "array", "items": "version", "system": "fixVersions" },
+      "allowedValues": [ { "id": "10200", "name": "FFS v1" } ] },
+    { "fieldId": "customfield_10900", "name": "Required no default", "required": true, "hasDefaultValue": false, "schema": { "type": "string", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield", "customId": 10900 } },
+    { "fieldId": "customfield_10901", "name": "Rich labels", "required": false, "hasDefaultValue": false, "schema": { "type": "array", "items": "string", "custom": "com.atlassian.jira.plugin.system.customfieldtypes:labels", "customId": 10901 } },
+    { "fieldId": "customfield_10902", "name": "Vendor field", "required": false, "hasDefaultValue": false, "schema": { "type": "string", "custom": "com.vendor.jira:custom-thing", "customId": 10902 } }
+  ]
+}
